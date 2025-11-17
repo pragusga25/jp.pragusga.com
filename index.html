@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Japanese Kana Typing Trainer — Hiragana & Katakana Practice</title>
+    <meta
+      name="description"
+      content="Practice Japanese kana fast: a distraction-free typing trainer for Hiragana and Katakana with romaji input, group/character selection, timer, and live stats."
+    />
+    <meta
+      name="keywords"
+      content="Japanese, kana, Hiragana, Katakana, typing, romaji, practice, trainer, study, learn Japanese"
+    />
+    <meta name="robots" content="index,follow" />
+    <meta
+      name="theme-color"
+      content="#0b0c0f"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="theme-color"
+      content="#f7f8fb"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Japanese Kana Typing Trainer" />
+    <meta
+      property="og:description"
+      content="Distraction-free Hiragana & Katakana typing practice with romaji, selection by group or character, timer and results."
+    />
+    <meta property="og:url" content="https://jp.pragusga.com" />
+    <meta property="og:image" content="https://jp.pragusga.com/cover.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Japanese Kana Typing Trainer" />
+    <meta
+      name="twitter:description"
+      content="Fast typing practice for Hiragana & Katakana. Configure sets, run timed sessions, track accuracy and CPM."
+    />
+    <meta name="twitter:image" content="https://jp.pragusga.com/cover.png" />
+    <link rel="canonical" href="https://jp.pragusga.com" />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Kana Typing Trainer",
+        "alternateName": "Japanese Kana Typing Trainer",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "inLanguage": ["en", "ja"],
+        "description": "Distraction-free Hiragana & Katakana typing practice with romaji input, group selection, timer, and live stats.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "keywords": "Japanese,kana,Hiragana,Katakana,typing,romaji,practice,trainer,study,learn Japanese"
+      }
+    </script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <h1 class="title">Kana Typing Trainer</h1>
+        <div class="controls">
+          <button id="openSettings" class="btn">Settings</button>
+          <div class="control-group">
+            <label for="batchSize">Batch</label>
+            <select id="batchSize">
+              <option value="1">1</option>
+              <option value="3" selected>3</option>
+              <option value="5">5</option>
+              <option value="10">10</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="durationSelect">Duration</label>
+            <select id="durationSelect">
+              <option value="30">30s</option>
+              <option value="60" selected>60s</option>
+              <option value="120">120s</option>
+              <option value="custom">Custom</option>
+            </select>
+            <input
+              id="customDuration"
+              type="number"
+              min="5"
+              max="3600"
+              step="5"
+              placeholder="sec"
+              class="hidden"
+            />
+          </div>
+          <button id="startBtn" class="btn primary">Start</button>
+          <button id="restartBtn" class="btn" disabled>Restart</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <section
+          class="kana-display"
+          id="kanaDisplay"
+          aria-live="polite"
+        ></section>
+
+        <div class="input-wrap">
+          <input
+            id="typeInput"
+            type="text"
+            inputmode="latin"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="Type romaji…"
+          />
+        </div>
+
+        <section class="stats">
+          <div class="stat">
+            <span class="label">Time</span><span id="timeLeft">00:00</span>
+          </div>
+          <div class="stat">
+            <span class="label">Correct</span><span id="correctCount">0</span>
+          </div>
+          <div class="stat">
+            <span class="label">Attempts</span><span id="attemptsCount">0</span>
+          </div>
+          <div class="stat">
+            <span class="label">Accuracy</span><span id="accuracy">100%</span>
+          </div>
+          <div class="stat">
+            <span class="label">CPM</span><span id="cpm">0</span>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div
+      class="modal"
+      id="settingsModal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-backdrop" data-close="settingsModal"></div>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2>Character Selection</h2>
+          <button
+            class="icon-btn"
+            data-close="settingsModal"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="settings-actions">
+            <button id="selectAll" class="btn">Select All</button>
+            <button id="deselectAll" class="btn">Deselect All</button>
+          </div>
+          <div id="groupsContainer" class="groups-container"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" data-close="settingsModal">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div
+      class="modal"
+      id="resultsModal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-backdrop" data-close="resultsModal"></div>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <h2>Results</h2>
+          <button class="icon-btn" data-close="resultsModal" aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="results">
+            <div class="result-item">
+              <span>Correct</span><strong id="resCorrect">0</strong>
+            </div>
+            <div class="result-item">
+              <span>Attempts</span><strong id="resAttempts">0</strong>
+            </div>
+            <div class="result-item">
+              <span>Accuracy</span><strong id="resAccuracy">0%</strong>
+            </div>
+            <div class="result-item">
+              <span>CPM</span><strong id="resCpm">0</strong>
+            </div>
+            <div class="result-item">
+              <span>Duration</span><strong id="resDuration">0s</strong>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="resultsRestart" class="btn primary">Restart</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
